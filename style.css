@@ -252,17 +252,18 @@ img { height: auto; }
 .hero__title {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 3.25rem;
 }
 .hero__head {
   flex: none;
   /* 两行标题总高 ≈ 2 × 行高 0.95em，略收一点留出呼吸 */
   width: 1.72em;
   height: 1.72em;
-  border-radius: 0.16em;
+  border-radius: 50%;
   overflow: hidden;
   background: var(--surface) url("images/head.jpg") center / cover no-repeat;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  /* 圆形头像用外圈细描边，比 inset 内阴影更贴合圆弧 */
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
   opacity: 0;
   /* 入场弹入一次，之后常驻极轻微的呼吸 */
   animation:
@@ -283,14 +284,14 @@ img { height: auto; }
 }
 /* 悬停：描一圈强调色 */
 .hero__head:hover {
-  box-shadow: inset 0 0 0 3px var(--accent);
+  box-shadow: 0 0 0 3px var(--accent);
   transition: box-shadow 200ms;
 }
-/* 第二行「老师」右移一点，与方形头像错落。
+/* 第二行「老师」明显右移，形成阶梯错落。
    用 margin-left 让「行盒本身」一起右移 —— 这样揭示动画的裁切框跟着走，
    不会像 transform 那样把字形移出裁切范围而被切掉右侧。 */
 .hero__title .hero__line--indent {
-  margin-inline-start: 0.42em;
+  margin-inline-start: 0.72em;
 }
 
 /* --- 4.2 键值信息列表 --- */
