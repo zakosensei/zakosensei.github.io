@@ -246,29 +246,52 @@ img { height: auto; }
    4. 组件
    -------------------------------------------------------------------------- */
 
-/* --- 4.1b Hero 行内头像：与「zako」并排的圆角方章 --- */
-/* 头像与文字同处一个 .tba__line（该行 overflow:hidden 负责揭示动画）。
-   .tba__text 的盒子高度（含行距）远高于字形本身，直接 vertical-align:middle
-   会让头像偏低；这里用基线偏移把它提到字形视觉中心。 */
+/* --- 4.1b Hero 头像：与两行标题等高，竖排在「zako / 老师」左侧 --- */
+/* 头像不再是行内小方块，而是 h1 的 flex 子项，高度自动等于两行标题的总高；
+   两行文字放进 .hero__lines。 */
+.hero__title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
 .hero__head {
-  display: inline-block;
-  vertical-align: 0.06em;
-  width: 0.74em;
-  height: 0.74em;
-  margin-right: 0.1em;
+  flex: none;
+  /* 两行标题总高 ≈ 2 × 行高 0.95em，略收一点留出呼吸 */
+  width: 1.72em;
+  height: 1.72em;
   border-radius: 0.16em;
   overflow: hidden;
   background: var(--surface) url("images/head.jpg") center / cover no-repeat;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  opacity: 0;
+  /* 入场弹入一次，之后常驻极轻微的呼吸 */
+  animation:
+    head-in 0.9s var(--ease-reveal) 0.05s both,
+    head-breathe 4.8s ease-in-out 0.95s infinite;
 }
-/* 小屏：头像略收，避免挤压标题 */
-@media (max-width: 640px) {
-  .hero__head { margin-right: 0.08em; }
+.hero__lines { display: block; min-width: 0; }
+/* 入场：带一点旋转的弹性落位 */
+@keyframes head-in {
+  0%   { opacity: 0; transform: scale(0.7) rotate(-8deg); }
+  60%  { opacity: 1; transform: scale(1.04) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
-/* Hero 第一行要「头像 + 文字」并排，所以这一行不能用块级文字：
-   把该行内的 .tba__text 改回行内盒。选择器需与 .tba .tba__text 同等
-   或更高特异性，否则会被上面的块级规则覆盖。 */
-.hero__title .hero__line--with-head .tba__text { display: inline; }
+/* 常驻：非常克制的呼吸，避免抢戏 */
+@keyframes head-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.025); }
+}
+/* 悬停：描一圈强调色 */
+.hero__head:hover {
+  box-shadow: inset 0 0 0 3px var(--accent);
+  transition: box-shadow 200ms;
+}
+/* 第二行「老师」右移一点，与方形头像错落。
+   用 margin-left 让「行盒本身」一起右移 —— 这样揭示动画的裁切框跟着走，
+   不会像 transform 那样把字形移出裁切范围而被切掉右侧。 */
+.hero__title .hero__line--indent {
+  margin-inline-start: 0.42em;
+}
 
 /* --- 4.2 键值信息列表 --- */
 .info-list > li {
@@ -288,9 +311,32 @@ img { height: auto; }
   padding: 3rem;
   background: var(--paper-dim);
   border-radius: var(--radius);
-  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 300ms, background-color 300ms;
 }
-.card:hover { transform: translateY(-0.5rem); }
+.card:hover {
+  transform: translateY(-0.5rem);
+  background: #eef0f3;
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.35);
+}
+/* 卡片左侧的强调色竖条：hover 时从 0 长到 4px */
+.card {
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 300ms var(--ease-reveal);
+}
+.card:hover::before { transform: scaleY(1); }
 .card__type {
   margin-bottom: 1.5rem;
   font-size: 0.875rem;
@@ -321,9 +367,13 @@ img { height: auto; }
 .card__link {
   color: var(--accent);
   border-bottom: 1px solid transparent;
-  transition: border-color 150ms;
+  transition: border-color 150ms, transform 150ms;
+  display: inline-block;
 }
-.card__link:hover { border-bottom-color: var(--accent); }
+.card__link:hover {
+  border-bottom-color: var(--accent);
+  transform: translateX(3px);
+}
 
 /* 技术标签行 */
 .tag-row {
@@ -349,14 +399,27 @@ img { height: auto; }
   background: #fff;
   border-left: 4px solid var(--accent);
   border-radius: var(--radius);
-  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 300ms, border-left-color 300ms;
 }
-.link-card:hover { transform: translateY(-0.5rem); }
+.link-card:hover {
+  transform: translateY(-0.5rem);
+  border-left-color: var(--accent-deep);
+  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.3);
+}
+/* 名称 hover 时出现下划线滑动效果 */
 .link-card__name {
   font-size: 1.25rem;
   line-height: 1.75rem;
   font-weight: 700;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  transition: background-size 300ms var(--ease-reveal);
+  display: inline-block;
 }
+.link-card:hover .link-card__name { background-size: 100% 2px; }
 .link-card__role {
   margin-top: 0.25rem;
   margin-bottom: 1rem;
@@ -377,6 +440,16 @@ img { height: auto; }
   gap: 1rem;
   margin-top: 2.5rem;
 }
+/* 按钮依次滑入（与标题的层层揭示同一节奏） */
+.btn-row .btn {
+  animation: btn-in 0.7s var(--ease-reveal) both;
+}
+.btn-row .btn:nth-child(1) { animation-delay: 1.30s; }
+.btn-row .btn:nth-child(2) { animation-delay: 1.42s; }
+@keyframes btn-in {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 .btn {
   display: inline-flex;
   align-items: center;
@@ -385,13 +458,19 @@ img { height: auto; }
   border-radius: var(--radius);
   font-size: 0.9375rem;
   font-weight: 700;
-  transition: background-color 150ms, color 150ms, transform 150ms;
+  transition: background-color 150ms, color 150ms, transform 150ms,
+    box-shadow 150ms;
 }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(0.98); }
 .btn--solid {
   background: var(--ink);
   color: #fff;
 }
-.btn--solid:hover { background: var(--accent); }
+.btn--solid:hover {
+  background: var(--accent);
+  box-shadow: 0 6px 18px -6px rgb(37 99 235 / 0.55);
+}
 .btn--ghost {
   border: 1px solid rgb(0 0 0 / 0.15);
   color: var(--ink);
@@ -399,6 +478,7 @@ img { height: auto; }
 .btn--ghost:hover {
   border-color: var(--accent);
   color: var(--accent);
+  background: #fff;
 }
 
 /* --- 4.6 数字面板 --- */
@@ -516,6 +596,14 @@ img { height: auto; }
   position: relative;
   display: block;
   overflow: hidden;
+}
+/* 揭示动画靠 overflow:hidden 裁切，但 900 字重的字形墨迹远高于行盒：
+   96px 字 / 91px 行高时墨迹约 128px，上下各溢出约 19px，会被切掉。
+   这里按行高与字号的差额留出垂直余量，再用等值负 margin 抵消，
+   排版位置不变，字形不再被裁。 */
+.tba .tba__line {
+  padding-block: 0.22em;
+  margin-block: -0.22em;
 }
 .tba .tba__text { display: block; opacity: 0; }
 .tba .tba__block {
