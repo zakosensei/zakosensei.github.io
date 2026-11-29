@@ -1,0 +1,422 @@
+/* ==========================================================================
+   zako 老师 · 个人主页 · 交互脚本
+   --------------------------------------------------------------------------
+   三件事，全部零依赖、无构建步骤：
+     1. GlyphSwell —— 全屏字符场背景（静止空白，随指针发环形波）
+     2. Reveal     —— 文字色块揭示 / 图片擦除揭示的 .play 触发
+     3. I18n       —— 同一页面内原地切换四种语言（不跳转、不刷新）
+
+   所有功能在脚本缺失或 prefers-reduced-motion 下都会优雅降级。
+   设计语言与交互逻辑沿用 AL-1S 样式包。
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var reducedMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ========================================================================
+     1. GlyphSwell：指针波纹字符场
+     ------------------------------------------------------------------------
+     指针每进入一个新格子就在该处注册一个波源（最多 14 个，140ms 节流），
+     波以 age*17 的速度向外扩张成一条高斯环带；环带经过的格子按强度从
+     字符梯度 ·:-+=*# 里取更密的字符、更亮的墨色，强度最高时换成波峰深蓝。
+     静止时没有任何内容 → 直接停止 rAF，空闲零开销。
+     ====================================================================== */
+  function initGlyphSwell(host) {
+    if (!host) return;
+    var COLORS = ["#eef1f6", "#2563eb", "#1e3a8a"]; // 底 / 墨 / 波峰
+    var RAMP = "·:-+=*#";                            // 由静到响的字符梯度
+    var BASE_CELL = 15;                              // 网格边长（CSS px）
+    var MAX_SWELLS = 14;
+    var LIFETIME = 6;                                // 秒，之后的波被丢弃
+
+    var canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    host.prepend(canvas);
+    var ctx = canvas.getContext("2d");
+    if (!ctx) {
+      canvas.remove();
+      return;
+    }
+
+    var reduced = reducedMQ.matches;
+    var coarse = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var size = coarse ? Math.round(BASE_CELL * 0.85) : BASE_CELL;
+    var L = RAMP.length;
+
+    /* 字形图集：每个字符预先在“墨色”“波峰色”下各画一次，绘制时只做 drawImage */
+    var atlas = document.createElement("canvas");
+    var S = Math.ceil(size * dpr);
+    atlas.width = S * L;
+    atlas.height = S * 2;
+    var a = atlas.getContext("2d");
+    function paintAtlas() {
+      a.clearRect(0, 0, atlas.width, atlas.height);
+      a.textAlign = "center";
+      a.textBaseline = "middle";
+      a.font =
+        "700 " + Math.round(size * 0.9 * dpr) +
+        'px -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif';
+      [COLORS[1], COLORS[2]].forEach(function (c, row) {
+        a.fillStyle = c;
+        for (var i = 0; i < L; i++) {
+          a.fillText(RAMP[i], i * S + S / 2, row * S + S / 2 + dpr * 0.5);
+        }
+      });
+    }
+    paintAtlas();
+
+    var W = 0, H = 0, cols = 0, rows = 0;
+    var raf = 0, visible = true, last = 0, lastCell = -1, lastSpawn = 0;
+    var swells = [];
+    var t0 = performance.now();
+    function now() { return (performance.now() - t0) / 1000; }
+
+    function resize() {
+      var w = host.clientWidth, h = host.clientHeight;
+      if (w === W && h === H) return;
+      W = w;
+      H = h;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      cols = Math.ceil(W / size) + 1;
+      rows = Math.ceil(H / size) + 1;
+    }
+
+    function frame(t) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      while (swells.length && t - swells[0].t > LIFETIME) swells.shift();
+      if (!swells.length) return;
+
+      var ox = ((W - (cols - 1) * size) / 2) * dpr;
+      var oy = ((H - (rows - 1) * size) / 2) * dpr;
+
+      for (var j = 0; j < rows; j++) {
+        for (var i = 0; i < cols; i++) {
+          var v = 0;
+          for (var k = 0; k < swells.length; k++) {
+            var s = swells[k];
+            var age = t - s.t;
+            var d = Math.hypot(i - s.x, j - s.y);
+            var front = age * 17;                       // 波前扩散像素
+            var band = Math.exp(-Math.pow(d - front, 2) / 5); // 高斯环带
+            if (band < 0.01) continue;
+            v += (s.a * band * Math.exp(-age * 0.55)) / (1 + d * 0.015);
+          }
+          if (v < 0.035) continue;
+          var lv = Math.min(L - 1, Math.floor(v * L * 1.05));
+          var crest = v > 0.8 ? 1 : 0;                  // 波峰换深蓝
+          ctx.globalAlpha = Math.min(1, 0.25 + v * 1.3);
+          ctx.drawImage(atlas, lv * S, crest * S, S, S,
+            ox + i * size * dpr - S / 2, oy + j * size * dpr - S / 2, S, S);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(ms) {
+      if (!visible || document.hidden) { raf = 0; return; }
+      raf = requestAnimationFrame(loop);
+      if (ms - last < (coarse ? 33 : 24)) return;       // 约 40/30fps 封顶
+      last = ms;
+      resize();
+      frame(now());
+      if (!swells.length) {                             // 场已空 → 停机
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+    function wake() {
+      if (!reduced && !raf && visible && !document.hidden) {
+        raf = requestAnimationFrame(loop);
+      }
+    }
+
+    function at(e) {
+      var r = host.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
+      return { x: x / size, y: y / size };
+    }
+    // 指针每进入一个新格子发一次波，最多每 140ms 一次
+    function onMove(e) {
+      var c = at(e);
+      if (!c) return;
+      var id = Math.floor(c.y) * 10000 + Math.floor(c.x), t = now();
+      if (id === lastCell || t - lastSpawn < 0.14) return;
+      lastCell = id;
+      lastSpawn = t;
+      swells.push({ x: c.x, y: c.y, t: t, a: 0.8 });
+      if (swells.length > MAX_SWELLS) swells.shift();
+      wake();
+    }
+    // 点击 = 更强的波
+    function onDown(e) {
+      var c = at(e);
+      if (!c) return;
+      swells.push({ x: c.x, y: c.y, t: now(), a: 1.6 });
+      lastSpawn = now();
+      wake();
+    }
+
+    // 等宽字体就绪后重画一次图集，避免用回退字形
+    var alive = true;
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () {
+        if (alive) paintAtlas();
+      });
+    }
+
+    resize();
+    var io = new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      wake();
+    });
+    io.observe(host);
+    var ro = new ResizeObserver(function () { resize(); });
+    ro.observe(host);
+    document.addEventListener("visibilitychange", wake);
+
+    function bind() {
+      if (reduced) return;
+      if (!coarse) window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerdown", onDown, { passive: true });
+    }
+    function unbind() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+    }
+    bind();
+
+    // 运行时切换“减少动态效果”时即时生效
+    if (reducedMQ.addEventListener) {
+      reducedMQ.addEventListener("change", function (ev) {
+        reduced = ev.matches;
+        if (reduced) { unbind(); swells.length = 0; }
+        else { bind(); wake(); }
+        var c = canvas.getContext("2d");
+        if (c) c.clearRect(0, 0, canvas.width, canvas.height);
+      });
+    }
+
+    window.addEventListener("pagehide", function () {
+      alive = false;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      unbind();
+      canvas.remove();
+    }, { once: true });
+  }
+
+  /* ========================================================================
+     2. Reveal：给 tba / img-reveal 加 .play
+     ------------------------------------------------------------------------
+     文字：进入视口（下边 -15%）即播，一次后断开观察。
+     图片：需要“进入视口 + 图片已解码”两条件齐备才播，避免擦除卡在半途。
+     data-tba-animate="false" 表示加载即播（Hero 用）。
+     ====================================================================== */
+  function initReveal() {
+    var reduced = reducedMQ.matches;
+
+    var tbas = document.querySelectorAll(".tba");
+    for (var i = 0; i < tbas.length; i++) {
+      (function (el) {
+        if (reduced || el.getAttribute("data-tba-animate") === "false") {
+          el.classList.add("play");
+          return;
+        }
+        var io = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              el.classList.add("play");
+              obs.disconnect();
+            }
+          });
+        }, { rootMargin: "0px 0px -15% 0px" });
+        io.observe(el);
+      })(tbas[i]);
+    }
+
+    var reveals = document.querySelectorAll(".img-reveal");
+    for (var j = 0; j < reveals.length; j++) {
+      (function (host) {
+        var img = host.querySelector("img");
+        if (!img) return;
+        if (reduced) { host.classList.add("play"); return; }
+        var armed = false;
+        function maybePlay() {
+          if (armed && img.complete && img.naturalWidth > 0) {
+            host.classList.add("play");
+          }
+        }
+        var io = new IntersectionObserver(function (entries, obs) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              armed = true;
+              maybePlay();
+              obs.disconnect();
+            }
+          });
+        }, { rootMargin: "0px 0px -10% 0px" });
+        io.observe(host);
+        img.addEventListener("load", maybePlay, { once: true });
+        maybePlay();
+      })(reveals[j]);
+    }
+  }
+
+  /* ========================================================================
+     3. I18n：四语言原地切换
+     ------------------------------------------------------------------------
+     页面里需要翻译的节点写 data-i18n="hero.title.0" 这样的点路径；
+     data-i18n-alt 给 <img> 换 alt；大段富文本用 <script id="zako-i18n">。
+     切换时重播一次揭示动画（换语言 = 换色块），不刷新页面。
+     URL 上带 ?lang=ja 或 #ja 时优先使用。
+     ====================================================================== */
+  var LANGS = ["zh-CN", "zh-TW", "ja", "en"];
+
+  function getPath(obj, path) {
+    var parts = path.split(".");
+    var cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return undefined;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  var I18N = (function () {
+    var el = document.getElementById("zako-i18n");
+    if (!el) return {};
+    try {
+      return JSON.parse(el.textContent || "{}");
+    } catch (e) {
+      return {};
+    }
+  })();
+
+  /**
+   * 路径形如 profile.basics.0 → ["全名", "zako 老师"]，渲染为
+   * <strong>全名</strong>zako 老师；纯字符串则直接作为 textContent。
+   */
+  function renderText(el, value) {
+    if (value == null) return;
+    if (Array.isArray(value) && value.length === 2 &&
+        typeof value[0] === "string" && typeof value[1] === "string") {
+      el.innerHTML = "";
+      var strong = document.createElement("strong");
+      strong.textContent = value[0];
+      el.appendChild(strong);
+      el.appendChild(document.createTextNode(value[1]));
+      return;
+    }
+    if (Array.isArray(value)) return;
+    el.textContent = String(value);
+  }
+
+  // 兜底：确保每个按钮至少有一个可见文字（防字典缺失时出现空胶囊）
+  var LABELS = { "zh-CN": "简体中文", "zh-TW": "繁體中文", ja: "日本語", en: "English" };
+
+  function applyLang(lang) {
+    var dict = I18N[lang] || I18N["zh-CN"] || {};
+    if (!dict.meta) return;
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-i18n]"),
+      function (el) {
+        renderText(el, getPath(dict, el.getAttribute("data-i18n")));
+      }
+    );
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-i18n-alt]"),
+      function (img) {
+        var v = getPath(dict, img.getAttribute("data-i18n-alt"));
+        if (typeof v === "string") img.setAttribute("alt", v);
+      }
+    );
+
+    // <a title> / aria-label
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-i18n-title]"),
+      function (el) {
+        var v = getPath(dict, el.getAttribute("data-i18n-title"));
+        if (typeof v === "string") el.setAttribute("title", v);
+      }
+    );
+
+    document.documentElement.lang = dict.meta.lang || lang;
+    if (dict.meta.title) document.title = dict.meta.title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc && dict.meta.description) desc.setAttribute("content", dict.meta.description);
+
+    // 让揭示动画以新语言重新播放
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".tba"),
+      function (el) {
+        el.classList.remove("play");
+        void el.offsetWidth;   // 强制重排，保证动画重新开始
+        el.classList.add("play");
+      }
+    );
+
+    // 切换器高亮
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-lang-btn]"),
+      function (btn) {
+        var on = btn.getAttribute("data-lang-btn") === lang;
+        btn.classList.toggle("lang-switcher__current", on);
+        btn.classList.toggle("lang-switcher__item", !on);
+        if (on) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      }
+    );
+
+    try { localStorage.setItem("zako-lang", lang); } catch (e) { /* 隐私模式 */ }
+  }
+
+  function initI18n() {
+    var btns = document.querySelectorAll("[data-lang-btn]");
+    Array.prototype.forEach.call(btns, function (btn) {
+      btn.textContent = LABELS[btn.getAttribute("data-lang-btn")] || btn.textContent;
+      btn.addEventListener("click", function () {
+        applyLang(btn.getAttribute("data-lang-btn"));
+      });
+    });
+
+    // 初始语言优先级：URL(?lang= 或 #lang) → 上次选择 → 浏览器语言 → zh-CN
+    var m = /[?&#](?:lang=)?(zh-CN|zh-TW|ja|en)\b/i.exec(
+      decodeURIComponent(location.search) + location.hash
+    );
+    var saved = null;
+    try { saved = localStorage.getItem("zako-lang"); } catch (e) { /* noop */ }
+    var nav = (navigator.language || "zh-CN").toLowerCase();
+    var initial = (m && m[1]) || saved ||
+      (nav.indexOf("zh-tw") === 0 || nav.indexOf("zh-hk") === 0 || nav.indexOf("zh-hant") >= 0 ? "zh-TW"
+        : nav.indexOf("ja") === 0 ? "ja"
+        : nav.indexOf("zh") === 0 ? "zh-CN"
+        : "en");
+    if (LANGS.indexOf(initial) < 0) initial = "zh-CN";
+    if (I18N[initial]) applyLang(initial);
+    document.documentElement.classList.add("i18n-ready");
+  }
+
+  /* ========================================================================
+     初始化
+     ====================================================================== */
+  function boot() {
+    var host = document.querySelector("[data-swell], .bg-canvas-host");
+    if (host) initGlyphSwell(host);
+    initReveal();
+    if (document.querySelector("[data-i18n], [data-lang-btn]")) initI18n();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+})();

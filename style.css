@@ -1,0 +1,654 @@
+/* ==========================================================================
+   zako 老师 · 个人主页 · 样式
+   --------------------------------------------------------------------------
+   设计语言沿用 AL-1S 样式包：黑白极简 + 单一强调色 blue-600、背景字符场、
+   文字色块揭示、图片擦除揭示、整站统一缓动曲线。
+   按个人主页的需要做了裁剪与补充：去掉了画廊瀑布流，新增项目卡、链接条目、
+   头像框与顶部导航。
+
+   零依赖、无构建步骤。用法：
+     <link rel="stylesheet" href="style.css">
+   交互脚本见 main.js。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. 设计令牌
+   -------------------------------------------------------------------------- */
+:root {
+  /* --- 主色板：整站只有这一个彩色 --- */
+  --accent: #2563eb;        /* blue-600 */
+  --accent-deep: #1e3a8a;   /* blue-900：字符场波峰 */
+
+  /* --- 中性色 --- */
+  --ink: #000;
+  --ink-soft: #4b5563;      /* gray-600 */
+  --paper: #fff;
+  --paper-dim: #f3f4f6;     /* gray-100：技能卡底 */
+  --surface: #eef1f6;       /* 字符场底色 */
+
+  /* --- 透明遮罩：分区压在背景画布之上的白纱 --- */
+  --veil-strong: rgb(255 255 255 / 0.75);
+  --veil: rgb(255 255 255 / 0.55);
+  --veil-footer: rgb(255 255 255 / 0.7);
+  --veil-nav: rgb(255 255 255 / 0.8);
+
+  /* --- 细线与边界 --- */
+  --line: rgb(0 0 0 / 0.05);
+
+  /* --- 字体 --- */
+  /* 全站统一使用这一套字体栈：
+     拉丁/数字走系统无衬线（Segoe UI / SF），中日韩依次落到苹方、冬青黑、
+     Yu Gothic、微软雅黑。标签、按钮、页脚等所有文字都走这里，
+     避免出现「衬线体」「等宽体」等第二种字形。 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic", "Microsoft YaHei", sans-serif;
+
+  /* --- 版式 --- */
+  --container: 1400px;
+  --container-narrow: 900px;
+  --gutter: 2rem;
+  --section-y: 6rem;
+
+  /* --- 圆角（全站唯一尺寸） --- */
+  --radius: 0.5rem;
+
+  /* --- 动效缓动 --- */
+  --ease-reveal: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. 基础排版
+   -------------------------------------------------------------------------- */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  border: 0 solid #e5e7eb;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, canvas, svg { display: block; max-width: 100%; }
+button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+}
+a { color: inherit; text-decoration: inherit; }
+img { height: auto; }
+
+/* --------------------------------------------------------------------------
+   2. 布局骨架
+   -------------------------------------------------------------------------- */
+.page { position: relative; }
+
+/* 全页背景画布宿主 */
+.bg-canvas-host {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: var(--surface);
+  overflow: hidden;
+  isolation: isolate;
+}
+.bg-canvas-host > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.container-narrow {
+  width: 100%;
+  max-width: var(--container-narrow);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section { padding-block: var(--section-y); }
+
+/* 半透白纱分区，交替出现，让背景字符场透出来又压得住文字 */
+.section--intro   { background: var(--veil); }
+.section--stats   { background: var(--veil-strong); }
+.section--work    { background: var(--veil); }
+.section--links   { background: var(--veil-strong); }
+.section--quote {
+  background: rgb(0 0 0 / 0.85);
+  color: #fff;
+  text-align: center;
+}
+.footer {
+  background: var(--veil-footer);
+  padding-block: 4rem;
+  text-align: center;
+}
+
+/* Hero：整屏高度、内容垂直居中 */
+.hero {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  padding-block: 6rem;
+}
+
+/* 网格系统 */
+.grid { display: grid; }
+/* 速览：只剩「基本信息」一栏，限制宽度避免在宽屏上拉成一条 */
+.profile-panel {
+  max-width: 32rem;
+}
+.grid--cards-2 {
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 640px) {
+  .grid--cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   3. 排版层级
+   -------------------------------------------------------------------------- */
+.hero__title {
+  margin-bottom: 1.5rem;
+  font-size: 3.75rem;
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+@media (min-width: 640px) { .hero__title { font-size: 4.5rem; } }
+@media (min-width: 1024px) { .hero__title { font-size: 6rem; } }
+
+.hero__subtitle {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+@media (min-width: 640px) { .hero__subtitle { font-size: 1.5rem; line-height: 2rem; } }
+
+.eyebrow {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.eyebrow--on-dark { color: rgb(255 255 255 / 0.6); }
+
+.section__title {
+  margin-bottom: 2rem;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 640px) { .section__title { font-size: 3rem; line-height: 1; } }
+
+.section__intro {
+  margin-bottom: 4rem;
+  max-width: 48rem;
+  font-size: 1.125rem;
+  line-height: 1.625;
+  color: var(--ink-soft);
+}
+
+.subheading {
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+}
+
+.prose > * + * { margin-top: 2rem; }
+.prose {
+  font-size: 1.125rem;
+  line-height: 2;
+}
+.prose--tight > * + * { margin-top: 1rem; }
+.prose--tight {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* --------------------------------------------------------------------------
+   4. 组件
+   -------------------------------------------------------------------------- */
+
+/* --- 4.1b Hero 行内头像：与「zako」并排的圆角方章 --- */
+/* 头像与文字同处一个 .tba__line（该行 overflow:hidden 负责揭示动画）。
+   .tba__text 的盒子高度（含行距）远高于字形本身，直接 vertical-align:middle
+   会让头像偏低；这里用基线偏移把它提到字形视觉中心。 */
+.hero__head {
+  display: inline-block;
+  vertical-align: 0.06em;
+  width: 0.74em;
+  height: 0.74em;
+  margin-right: 0.1em;
+  border-radius: 0.16em;
+  overflow: hidden;
+  background: var(--surface) url("images/head.jpg") center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+/* 小屏：头像略收，避免挤压标题 */
+@media (max-width: 640px) {
+  .hero__head { margin-right: 0.08em; }
+}
+/* Hero 第一行要「头像 + 文字」并排，所以这一行不能用块级文字：
+   把该行内的 .tba__text 改回行内盒。选择器需与 .tba .tba__text 同等
+   或更高特异性，否则会被上面的块级规则覆盖。 */
+.hero__title .hero__line--with-head .tba__text { display: inline; }
+
+/* --- 4.2 键值信息列表 --- */
+.info-list > li {
+  padding-block: 0.75rem;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+}
+.info-list > li:last-child { border-bottom: none; }
+.info-list strong {
+  margin-right: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* --- 4.3 灰底软砖块卡片：悬停上浮 8px --- */
+.card {
+  padding: 3rem;
+  background: var(--paper-dim);
+  border-radius: var(--radius);
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card:hover { transform: translateY(-0.5rem); }
+.card__type {
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.card__title {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+.card__text {
+  line-height: 1.625;
+  color: var(--ink-soft);
+}
+.card__foot {
+  margin-top: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.card__link {
+  color: var(--accent);
+  border-bottom: 1px solid transparent;
+  transition: border-color 150ms;
+}
+.card__link:hover { border-bottom-color: var(--accent); }
+
+/* 技术标签行 */
+.tag-row {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tag {
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* --- 4.4 链接卡：白底 + 左侧 4px 蓝色竖条 --- */
+.link-card {
+  display: block;
+  padding: 2rem;
+  background: #fff;
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.link-card:hover { transform: translateY(-0.5rem); }
+.link-card__name {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+}
+.link-card__role {
+  margin-top: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.link-card__text {
+  line-height: 1.625;
+  color: var(--ink-soft);
+}
+
+/* --- 4.5 大号行动按钮 --- */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color 150ms, color 150ms, transform 150ms;
+}
+.btn--solid {
+  background: var(--ink);
+  color: #fff;
+}
+.btn--solid:hover { background: var(--accent); }
+.btn--ghost {
+  border: 1px solid rgb(0 0 0 / 0.15);
+  color: var(--ink);
+}
+.btn--ghost:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* --- 4.6 数字面板 --- */
+.stat__num {
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+.stat__label {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--ink-soft);
+}
+
+/* --- 4.7 自我介绍：浅色大字，行间留白，用于首屏下方的一段自述 --- */
+.intro__text {
+  font-size: 1.5rem;
+  line-height: 1.5;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 640px) { .intro__text { font-size: 2rem; line-height: 1.45; } }
+.intro__text + .intro__text { margin-top: 0.25em; }
+/* 最后一句（道谢收尾）加重一点，形成段落收束 */
+.intro__text:last-child { font-weight: 400; }
+
+/* --- 4.7b 结尾格言：黑底白字，一行落款 --- */
+.quote__text {
+  font-size: 1.5rem;
+  line-height: 1.375;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+}
+@media (min-width: 640px) {
+  .quote__text { font-size: 2.25rem; line-height: 1.2; }
+}
+
+/* --- 4.8 顶部导航 + 语言切换：右上角胶囊，当前项黑底白字 --- */
+.lang-switcher {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: var(--veil-nav);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+@media (min-width: 640px) {
+  .lang-switcher { top: 1.5rem; right: 1.5rem; }
+}
+.lang-switcher__item,
+.lang-switcher__current {
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  .lang-switcher__item,
+  .lang-switcher__current { font-size: 0.875rem; line-height: 1.25rem; }
+}
+.lang-switcher__item {
+  color: var(--ink-soft);
+  transition: background-color 150ms, color 150ms;
+}
+.lang-switcher__item:hover {
+  background: #f3f4f6;
+  color: var(--ink);
+}
+.lang-switcher__current {
+  background: var(--ink);
+  color: #fff;
+  cursor: default;
+}
+
+/* 页脚 */
+.footer__line {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--ink-soft);
+}
+.footer__line + .footer__line { margin-top: 0.5rem; }
+.footer__line--dim { opacity: 0.6; }
+.footer__meta {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--ink-soft);
+  opacity: 0.5;
+}
+.footer__meta:first-of-type { margin-top: 1rem; }
+.footer__meta + .footer__meta { margin-top: 0.75rem; }
+
+/* --------------------------------------------------------------------------
+   5. 动效 A：文字色块揭示（TextBlockAnimation）
+   --------------------------------------------------------------------------
+   结构：
+     <h2 class="tba section__title">
+       <span class="tba__line" style="--tba-delay:0s;--tba-dur:.6s">
+         <span class="tba__text">文本</span>
+         <span class="tba__block" aria-hidden="true"></span>
+       </span>
+     </h2>
+   .play 由 IntersectionObserver 或 reduced-motion 添加，播放一次保持终态。
+   -------------------------------------------------------------------------- */
+.tba .tba__line {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.tba .tba__text { display: block; opacity: 0; }
+.tba .tba__block {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--tba-block, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.tba.play .tba__text {
+  animation: tba-text var(--tba-dur, 0.6s) var(--ease-reveal) var(--tba-delay, 0s)
+    forwards;
+}
+.tba.play .tba__block {
+  animation: tba-block var(--tba-dur, 0.6s) var(--ease-reveal) var(--tba-delay, 0s)
+    forwards;
+}
+
+/* 色块扫入（0→45%）→ 文字显现（55%）→ 色块反向扫出（100%） */
+@keyframes tba-block {
+  0%   { transform: scaleX(0); transform-origin: left center; }
+  45%  { transform: scaleX(1); transform-origin: left center; }
+  55%  { transform: scaleX(1); transform-origin: right center; }
+  100% { transform: scaleX(0); transform-origin: right center; }
+}
+@keyframes tba-text {
+  0%, 45%   { opacity: 0; }
+  55%, 100% { opacity: 1; }
+}
+
+/* 兜底：IntersectionObserver 饿死时 3.5s 后纯 CSS 显现，避免内容永久隐形 */
+.tba:not(.play) .tba__text {
+  animation: tba-failsafe 0.01s 3.5s forwards;
+}
+@keyframes tba-failsafe { to { opacity: 1; } }
+
+/* --------------------------------------------------------------------------
+   6. 动效 B：图片擦除揭示（ImgReveal）
+   -------------------------------------------------------------------------- */
+.img-reveal img {
+  clip-path: inset(0 100% 0 0);
+  transform: scale(1.06);
+}
+.img-reveal.play img {
+  animation: img-wipe 0.9s var(--ease-reveal) forwards;
+}
+@keyframes img-wipe {
+  from { clip-path: inset(0 100% 0 0); transform: scale(1.06); }
+  to   { clip-path: inset(0 0 0 0);    transform: scale(1); }
+}
+.img-reveal:not(.play) img {
+  animation: img-failsafe 0.6s 3.5s forwards;
+}
+@keyframes img-failsafe {
+  to { clip-path: inset(0 0 0 0); transform: scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   7. 动效 C：背景字符场（GlyphSwell）宿主
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .bg-canvas-host { background: var(--surface); }
+}
+
+/* --------------------------------------------------------------------------
+   8. 响应式修正（小屏）
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  :root {
+    --gutter: 1.5rem;
+    --section-y: 4rem;
+  }
+  .card { padding: 2rem; }
+  .link-card { padding: 1.5rem; }
+  .hero__title { letter-spacing: -0.04em; }
+  /* 小屏：语言切换胶囊不与标题打架，稍微收一点 */
+  .lang-switcher { top: 0.75rem; right: 0.75rem; }
+}
+
+/* 触摸设备：取消悬停位移（避免“粘住的 hover”） */
+@media (hover: none) {
+  .card:hover { transform: none; }
+  .link-card:hover { transform: none; }
+}
+
+/* --------------------------------------------------------------------------
+   9. 无障碍：降级为直接呈现
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tba .tba__text { opacity: 1; animation: none; }
+  .tba .tba__block { display: none; }
+  .tba:not(.play) .tba__text { animation: none; opacity: 1; }
+  .img-reveal img { clip-path: none; transform: none; animation: none; }
+  .img-reveal:not(.play) img { animation: none; clip-path: none; transform: none; }
+  .img-reveal.play img { animation: none; }
+  .card,
+  .link-card,
+  .btn { transition: none; }
+}
+
+/* 键盘焦点可见 */
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 跳转到主内容（屏读/键盘） */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 0 0 var(--radius) 0;
+}
+.skip-link:focus { left: 0; }
+
+/* 打印：去掉背景与动画，保留黑白排版 */
+@media print {
+  .bg-canvas-host,
+  .lang-switcher,
+  .skip-link,
+  .btn-row { display: none; }
+  .section,
+  .footer { background: #fff !important; }
+  .section--quote { background: #fff !important; color: #000 !important; }
+  .tba .tba__text,
+  .tba:not(.play) .tba__text { opacity: 1 !important; animation: none !important; }
+  .tba .tba__block { display: none !important; }
+  .img-reveal img { clip-path: none !important; transform: none !important; }
+}

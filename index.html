@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zako 老师 - 主页</title>
+<meta name="description" content="zako 老师的个人主页：喜欢《蔚蓝档案》的创作者，用纯网页做点小东西。">
+<meta name="author" content="zako sensei">
+<meta name="theme-color" content="#eef1f6">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main" data-i18n="a11y.skip">跳到主要内容</a>
+
+<!-- ===== 全屏背景：指针波纹字符场（静止时为空白浅蓝灰底） ===== -->
+<div class="bg-canvas-host" data-swell aria-hidden="true"></div>
+
+<!-- ===== 语言切换器：右上角胶囊，当前语言黑底白字 ===== -->
+<nav class="lang-switcher" aria-label="Language">
+  <button type="button" class="lang-switcher__item" data-lang-btn="zh-CN" lang="zh-CN">简体中文</button>
+  <button type="button" class="lang-switcher__item" data-lang-btn="zh-TW" lang="zh-TW">繁體中文</button>
+  <button type="button" class="lang-switcher__item" data-lang-btn="ja" lang="ja">日本語</button>
+  <button type="button" class="lang-switcher__item" data-lang-btn="en" lang="en">English</button>
+</nav>
+
+<main class="page" id="main">
+
+  <!-- ===== Hero：整屏纯文字，黑体超大字 ===== -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="tba hero__title" data-tba-animate="false">
+        <span class="tba__line hero__line--with-head" style="--tba-delay:0.20s;--tba-dur:0.8s">
+          <span class="hero__head" aria-hidden="true"></span><span class="tba__text" data-i18n="hero.titleLines.0">zako</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+        <span class="tba__line" style="--tba-delay:0.30s;--tba-dur:0.8s">
+          <span class="tba__text" data-i18n="hero.titleLines.1">老师</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </h1>
+      <p class="tba hero__subtitle" data-tba-animate="false">
+        <span class="tba__line" style="--tba-delay:0.90s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="hero.subtitle">zako sensei</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <p class="tba eyebrow" data-tba-animate="false">
+        <span class="tba__line" style="--tba-delay:1.10s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="hero.tagline">一只小小的初中生 · 为爱发电</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <div class="btn-row">
+        <a class="btn btn--solid" href="#work" data-i18n="hero.ctaWork">看看作品</a>
+        <a class="btn btn--ghost" href="https://github.com/zakosensei" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaGitHub">GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 自我介绍：Hero 之后的第一段文字，用引用体的浅色大字 ===== -->
+  <section class="section section--intro">
+    <div class="container-narrow">
+      <p class="tba intro__text">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.8s">
+          <span class="tba__text" data-i18n="intro.body.0">一只学海里平平无奇的小杂鱼…</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <p class="tba intro__text">
+        <span class="tba__line" style="--tba-delay:0.10s;--tba-dur:0.8s">
+          <span class="tba__text" data-i18n="intro.body.1">感谢大家一路上的陪伴与支持，</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <p class="tba intro__text">
+        <span class="tba__line" style="--tba-delay:0.20s;--tba-dur:0.8s">
+          <span class="tba__text" data-i18n="intro.body.2">今后也请多多关照呀！</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 速览 ===== -->
+  <section class="section section--stats">
+    <div class="container">
+      <h2 class="tba section__title">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="profile.title">速览</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </h2>
+      <p class="tba section__intro">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="profile.intro">几张名片式的信息，想快速认识我的话看这里就够了。</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <div class="profile-panel">
+        <div>
+          <h3 class="tba subheading" data-tba-animate="false">
+            <span class="tba__line" style="--tba-delay:0s;--tba-dur:0.6s">
+              <span class="tba__text" data-i18n="profile.basicsHeading">基本信息</span>
+              <span class="tba__block" aria-hidden="true"></span>
+            </span>
+          </h3>
+          <ul class="info-list">
+            <li>
+              <span class="tba">
+                <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.5s">
+                  <span class="tba__text" data-i18n="profile.basics.0"><strong>昵称</strong>zako 老师</span>
+                  <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+                </span>
+              </span>
+            </li>
+            <li>
+              <span class="tba">
+                <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.5s">
+                  <span class="tba__text" data-i18n="profile.basics.1"><strong>英文名</strong>zako sensei</span>
+                  <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+                </span>
+              </span>
+            </li>
+            <li>
+              <span class="tba">
+                <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.5s">
+                  <span class="tba__text" data-i18n="profile.basics.2"><strong>身份</strong>初中生</span>
+                  <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+                </span>
+              </span>
+            </li>
+            <li>
+              <span class="tba">
+                <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.5s">
+                  <span class="tba__text" data-i18n="profile.basics.3"><strong>信条</strong>为爱发电</span>
+                  <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+                </span>
+              </span>
+            </li>
+            <li>
+              <span class="tba">
+                <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.5s">
+                  <span class="tba__text" data-i18n="profile.basics.4"><strong>爱好</strong>《蔚蓝档案》</span>
+                  <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+                </span>
+              </span>
+            </li>
+            <li>
+              <span class="tba">
+                <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.5s">
+                  <span class="tba__text" data-i18n="profile.basics.5"><strong>在做</strong>纯网页小工具</span>
+                  <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+                </span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 作品：灰底软砖块卡片 ===== -->
+  <section class="section section--work" id="work">
+    <div class="container">
+      <h2 class="tba section__title">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="work.title">作品</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </h2>
+      <p class="tba section__intro">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="work.intro">目前公开的两件作品，都在 GitHub 上开源，也都可以直接在浏览器里使用。</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <div class="grid grid--cards-2">
+        <article class="card">
+          <div class="tba">
+            <div class="tba__line" style="--tba-dur:0.7s">
+              <div class="tba__text">
+                <div class="card__type" data-i18n="work.items.0.type">Web App</div>
+                <h3 class="card__title" data-i18n="work.items.0.name">MomoTalk Web · 桃信</h3>
+                <p class="card__text" data-i18n="work.items.0.desc">网页版的《蔚蓝档案》Momotalk 模拟器：五轮学园风格的学生库、聊天记录、表情差分与长图截图，导出的聊天文件还能重新导入还原成一个新聊天。</p>
+                <div class="tag-row">
+                  <span class="tag">HTML</span>
+                  <span class="tag">Canvas</span>
+                  <span class="tag">localStorage</span>
+                </div>
+                <div class="card__foot">
+                  <a class="card__link" href="https://zakosensei.github.io/MomoTalk/" target="_blank" rel="noopener noreferrer" data-i18n="work.items.0.demo">在线使用 →</a>
+                  <a class="card__link" href="https://github.com/zakosensei/MomoTalk" target="_blank" rel="noopener noreferrer" data-i18n="work.items.0.repo">源码 →</a>
+                </div>
+              </div>
+              <span class="tba__block" aria-hidden="true"></span>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="tba">
+            <div class="tba__line" style="--tba-dur:0.7s">
+              <div class="tba__text">
+                <div class="card__type" data-i18n="work.items.1.type">Website</div>
+                <h3 class="card__title" data-i18n="work.items.1.name">zako 老师的主页</h3>
+                <p class="card__text" data-i18n="work.items.1.desc">就是你正在看的这一页。零依赖、无构建，一个 HTML + 一份 CSS + 一份 JS，四语言原地切换，背景是会跟着指针起伏的字符场。</p>
+                <div class="tag-row">
+                  <span class="tag">HTML</span>
+                  <span class="tag">CSS</span>
+                  <span class="tag">Vanilla JS</span>
+                </div>
+                <div class="card__foot">
+                  <a class="card__link" href="https://github.com/zakosensei/zakosensei.github.io" target="_blank" rel="noopener noreferrer" data-i18n="work.items.1.repo">源码 →</a>
+                </div>
+              </div>
+              <span class="tba__block" aria-hidden="true"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 找得到我的地方：白底 + 左侧蓝色竖条 ===== -->
+  <section class="section section--links">
+    <div class="container">
+      <h2 class="tba section__title">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="links.title">找得到我的地方</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </h2>
+      <p class="tba section__intro">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.6s">
+          <span class="tba__text" data-i18n="links.intro">有事想聊、有 bug 想报、或者只想打个招呼，下面任何一个地方都可以找到我。</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#2563eb"></span>
+        </span>
+      </p>
+      <div class="grid grid--cards-2">
+        <article>
+          <a class="link-card" href="https://github.com/zakosensei" target="_blank" rel="noopener noreferrer">
+            <div class="tba">
+              <div class="tba__line" style="--tba-dur:0.7s">
+                <div class="tba__text">
+                  <h3 class="link-card__name" data-i18n="links.items.0.name">GitHub</h3>
+                  <div class="link-card__role" data-i18n="links.items.0.role">@zakosensei</div>
+                  <p class="link-card__text" data-i18n="links.items.0.desc">所有作品的源代码都在这里，欢迎点星、提 issue 或发 pull request。</p>
+                </div>
+                <span class="tba__block" aria-hidden="true"></span>
+              </div>
+            </div>
+          </a>
+        </article>
+        <article>
+          <a class="link-card" href="mailto:zakosensei@icloud.com">
+            <div class="tba">
+              <div class="tba__line" style="--tba-dur:0.7s">
+                <div class="tba__text">
+                  <h3 class="link-card__name" data-i18n="links.items.1.name">Email</h3>
+                  <div class="link-card__role" data-i18n="links.items.1.role">zakosensei@icloud.com</div>
+                  <p class="link-card__text" data-i18n="links.items.1.desc">最直接的联系方式。有建议、有 bug、想合作，都可以写信给我。</p>
+                </div>
+                <span class="tba__block" aria-hidden="true"></span>
+              </div>
+            </div>
+          </a>
+        </article>
+        <article>
+          <a class="link-card" href="https://zakosensei.github.io/MomoTalk/" target="_blank" rel="noopener noreferrer">
+            <div class="tba">
+              <div class="tba__line" style="--tba-dur:0.7s">
+                <div class="tba__text">
+                  <h3 class="link-card__name" data-i18n="links.items.2.name">MomoTalk</h3>
+                  <div class="link-card__role" data-i18n="links.items.2.role">在线体验</div>
+                  <p class="link-card__text" data-i18n="links.items.2.desc">打开就能用的网页版桃信，不需要安装任何东西。</p>
+                </div>
+                <span class="tba__block" aria-hidden="true"></span>
+              </div>
+            </div>
+          </a>
+        </article>
+        <article>
+          <a class="link-card" href="https://github.com/zakosensei/MomoTalk" target="_blank" rel="noopener noreferrer">
+            <div class="tba">
+              <div class="tba__line" style="--tba-dur:0.7s">
+                <div class="tba__text">
+                  <h3 class="link-card__name" data-i18n="links.items.3.name">MomoTalk 仓库</h3>
+                  <div class="link-card__role" data-i18n="links.items.3.role">源码与更新日志</div>
+                  <p class="link-card__text" data-i18n="links.items.3.desc">功能说明、文件格式、使用问答都写在 README 里。</p>
+                </div>
+                <span class="tba__block" aria-hidden="true"></span>
+              </div>
+            </div>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 结尾格言：黑底白字，仅一行落款 ===== -->
+  <section class="section section--quote">
+    <div class="container-narrow">
+      <p class="tba quote__text">
+        <span class="tba__line" style="--tba-delay:0.00s;--tba-dur:0.8s">
+          <span class="tba__text" data-i18n="quote.text">——zako老师——</span>
+          <span class="tba__block" aria-hidden="true" style="--tba-block:#eef1f6"></span>
+        </span>
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 页脚：静态、逐级降权 ===== -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer__line" data-i18n="footer.copyright">© 2026 zako 老师 · zako sensei</p>
+      <p class="footer__line footer__line--dim" data-i18n="footer.disclaimer">本站为非商业个人主页；《蔚蓝档案》相关版权归 NEXON Games / Yostar 所有</p>
+      <p class="footer__meta" data-i18n="footer.contact">联系：zakosensei@icloud.com</p>
+    </div>
+  </footer>
+
+</main>
+
+<!-- ===== 四语文案内嵌 ===== -->
+<script type="application/json" id="zako-i18n">
+{
+  "zh-CN": {
+    "meta": {
+      "title": "zako 老师 - 主页",
+      "description": "zako 老师的个人主页：喜欢《蔚蓝档案》的创作者，用纯网页做点小东西。",
+      "lang": "zh-CN"
+    },
+    "a11y": {
+      "skip": "跳到主要内容"
+    },
+    "intro": {
+      "body": [
+        "一只学海里平平无奇的小杂鱼…",
+        "感谢大家一路上的陪伴与支持，",
+        "今后也请多多关照呀！"
+      ]
+    },
+    "hero": {
+      "titleLines": [
+        "zako",
+        "老师"
+      ],
+      "subtitle": "zako sensei",
+      "tagline": "一只小小的初中生 · 为爱发电",
+      "ctaWork": "看看作品",
+      "ctaGitHub": "GitHub"
+    },
+    "profile": {
+      "title": "速览",
+      "intro": "几张名片式的信息，想快速认识我的话看这里就够了。",
+      "basicsHeading": "基本信息",
+      "basics": [
+        [
+          "昵称",
+          "zako 老师"
+        ],
+        [
+          "英文名",
+          "zako sensei"
+        ],
+        [
+          "身份",
+          "初中生"
+        ],
+        [
+          "信条",
+          "为爱发电"
+        ],
+        [
+          "爱好",
+          "《蔚蓝档案》"
+        ],
+        [
+          "在做",
+          "纯网页小工具"
+        ]
+      ]
+    },
+    "work": {
+      "title": "作品",
+      "intro": "目前公开的两件作品，都在 GitHub 上开源，也都可以直接在浏览器里使用。",
+      "items": [
+        {
+          "type": "Web App",
+          "name": "MomoTalk Web · 桃信",
+          "desc": "网页版的《蔚蓝档案》Momotalk 模拟器：学生库、聊天记录、表情差分与长图截图，导出的聊天文件还能重新导入还原成一个新聊天。",
+          "demo": "在线使用 →",
+          "repo": "源码 →"
+        },
+        {
+          "type": "Website",
+          "name": "zako 老师的主页",
+          "desc": "就是你正在看的这一页。零依赖、无构建，一个 HTML + 一份 CSS + 一份 JS，四语言原地切换，背景是会跟着指针起伏的字符场。",
+          "demo": "在线使用 →",
+          "repo": "源码 →"
+        }
+      ]
+    },
+    "links": {
+      "title": "找得到我的地方",
+      "intro": "有事想聊、有 bug 想报、或者只想打个招呼，下面任何一个地方都可以找到我。",
+      "items": [
+        {
+          "name": "GitHub",
+          "role": "@zakosensei",
+          "desc": "所有作品的源代码都在这里，欢迎点星、提 issue 或发 pull request。"
+        },
+        {
+          "name": "Email",
+          "role": "zakosensei@icloud.com",
+          "desc": "最直接的联系方式。有建议、有 bug、想合作，都可以写信给我。"
+        },
+        {
+          "name": "MomoTalk",
+          "role": "在线体验",
+          "desc": "打开就能用的网页版桃信，不需要安装任何东西。"
+        },
+        {
+          "name": "MomoTalk 仓库",
+          "role": "源码与更新日志",
+          "desc": "功能说明、文件格式、使用问答都写在 README 里。"
+        }
+      ]
+    },
+    "quote": {
+      "text": "——zako老师——"
+    },
+    "footer": {
+      "copyright": "© 2026 zako 老师 · zako sensei",
+      "disclaimer": "本站为非商业个人主页；《蔚蓝档案》相关版权归 NEXON Games / Yostar 所有",
+      "contact": "联系：zakosensei@icloud.com"
+    }
+  },
+  "zh-TW": {
+    "meta": {
+      "title": "zako 老師 - 首頁",
+      "description": "zako 老師的個人主頁：喜歡《蔚藍檔案》的創作者，用純網頁做點小東西。",
+      "lang": "zh-TW"
+    },
+    "a11y": {
+      "skip": "跳到主要內容"
+    },
+    "intro": {
+      "body": [
+        "一隻學海裡平平無奇的小雜魚…",
+        "感謝大家一路上的陪伴與支持，",
+        "今後也請多多關照呀！"
+      ]
+    },
+    "hero": {
+      "titleLines": [
+        "zako",
+        "老師"
+      ],
+      "subtitle": "zako sensei",
+      "tagline": "一隻小小的國中生 · 為愛發電",
+      "ctaWork": "看看作品",
+      "ctaGitHub": "GitHub"
+    },
+    "profile": {
+      "title": "速覽",
+      "intro": "幾張名片式的資訊，想快速認識我的話看這裡就夠了。",
+      "basicsHeading": "基本資訊",
+      "basics": [
+        [
+          "暱稱",
+          "zako 老師"
+        ],
+        [
+          "英文名",
+          "zako sensei"
+        ],
+        [
+          "身分",
+          "國中生"
+        ],
+        [
+          "信條",
+          "為愛發電"
+        ],
+        [
+          "愛好",
+          "《蔚藍檔案》"
+        ],
+        [
+          "在做",
+          "純網頁小工具"
+        ]
+      ]
+    },
+    "work": {
+      "title": "作品",
+      "intro": "目前公開的兩件作品，都在 GitHub 上開源，也都可以直接在瀏覽器裡使用。",
+      "items": [
+        {
+          "type": "Web App",
+          "name": "MomoTalk Web · 桃信",
+          "desc": "網頁版的《蔚藍檔案》Momotalk 模擬器：學生庫、聊天記錄、表情差分與長圖截圖，匯出的聊天檔案還能重新匯入還原成一個新聊天。",
+          "demo": "線上使用 →",
+          "repo": "原始碼 →"
+        },
+        {
+          "type": "Website",
+          "name": "zako 老師的首頁",
+          "desc": "就是你正在看的這一頁。零依賴、無建置，一個 HTML + 一份 CSS + 一份 JS，四語言原地切換，背景是會跟著指標起伏的字元場。",
+          "demo": "線上使用 →",
+          "repo": "原始碼 →"
+        }
+      ]
+    },
+    "links": {
+      "title": "找得到我的地方",
+      "intro": "有事想聊、有 bug 想報、或者只想打個招呼，下面任何一個地方都可以找到我。",
+      "items": [
+        {
+          "name": "GitHub",
+          "role": "@zakosensei",
+          "desc": "所有作品的原始碼都在這裡，歡迎按星、提 issue 或發 pull request。"
+        },
+        {
+          "name": "Email",
+          "role": "zakosensei@icloud.com",
+          "desc": "最直接的聯絡方式。有建議、有 bug、想合作，都可以寄信給我。"
+        },
+        {
+          "name": "MomoTalk",
+          "role": "線上體驗",
+          "desc": "打開就能用的網頁版桃信，不需要安裝任何東西。"
+        },
+        {
+          "name": "MomoTalk 仓库",
+          "role": "原始碼與更新日誌",
+          "desc": "功能說明、檔案格式、使用問答都寫在 README 裡。"
+        }
+      ]
+    },
+    "quote": {
+      "text": "——zako老師——"
+    },
+    "footer": {
+      "copyright": "© 2026 zako 老師 · zako sensei",
+      "disclaimer": "本站為非商業個人主頁；《蔚藍檔案》相關版權歸 NEXON Games / Yostar 所有",
+      "contact": "聯絡：zakosensei@icloud.com"
+    }
+  },
+  "ja": {
+    "meta": {
+      "title": "zako先生 - ホーム",
+      "description": "zako先生の個人サイト：『ブルーアーカイブ』が好きな作者が、純粋なWebで小さなものを作っています。",
+      "lang": "ja"
+    },
+    "a11y": {
+      "skip": "メインコンテンツへ"
+    },
+    "intro": {
+      "body": [
+        "学びの海を泳ぐ、どこにでもいる小さな小魚です…",
+        "ここまで応援してくださって、本当にありがとうございます。",
+        "これからもよろしくお願いします！"
+      ]
+    },
+    "hero": {
+      "titleLines": [
+        "zako",
+        "先生"
+      ],
+      "subtitle": "zako sensei",
+      "tagline": "小さな中学生 · 好きだから作る",
+      "ctaWork": "作品を見る",
+      "ctaGitHub": "GitHub"
+    },
+    "profile": {
+      "title": "プロフィール",
+      "intro": "手早く知りたいときは、この一枚で十分です。",
+      "basicsHeading": "基本情報",
+      "basics": [
+        [
+          "名前",
+          "zako先生"
+        ],
+        [
+          "英語名",
+          "zako sensei"
+        ],
+        [
+          "身分",
+          "中学生"
+        ],
+        [
+          "信条",
+          "好きだから作る"
+        ],
+        [
+          "好きなもの",
+          "『ブルーアーカイブ』"
+        ],
+        [
+          "制作中",
+          "純Webの小さなツール"
+        ]
+      ]
+    },
+    "work": {
+      "title": "作品",
+      "intro": "公開しているのは2つの作品。どちらも GitHub で公開され、ブラウザですぐ使えます。",
+      "items": [
+        {
+          "type": "Web App",
+          "name": "MomoTalk Web · 桃信",
+          "desc": "『ブルーアーカイブ』の Momotalk を再現した Web 版シミュレーター。生徒管理、チャット、表情差分、長図スクリーンショットまで。書き出したファイルは再度読み込んで新しいチャットとして復元できます。",
+          "demo": "使ってみる →",
+          "repo": "ソース →"
+        },
+        {
+          "type": "Website",
+          "name": "zako先生のホームページ",
+          "desc": "いま見ているこのページです。依存ゼロ・ビルドなし。HTML・CSS・JS が1つずつ、4言語をその場で切り替え、背景はポインターに反応する文字フィールド。",
+          "demo": "使ってみる →",
+          "repo": "ソース →"
+        }
+      ]
+    },
+    "links": {
+      "title": "見つけられる場所",
+      "intro": "話したいこと、バグ報告、ただの挨拶まで。どれでもどうぞ。",
+      "items": [
+        {
+          "name": "GitHub",
+          "role": "@zakosensei",
+          "desc": "全作品のソースコードがあります。スター、issue、pull request 歓迎です。"
+        },
+        {
+          "name": "Email",
+          "role": "zakosensei@icloud.com",
+          "desc": "いちばん直接的な連絡方法です。提案、バグ、コラボの相談はここへ。"
+        },
+        {
+          "name": "MomoTalk",
+          "role": "オンライン体験",
+          "desc": "開くだけですぐ使える Web版桃信。インストール不要です。"
+        },
+        {
+          "name": "MomoTalk リポジトリ",
+          "role": "ソースと更新履歴",
+          "desc": "機能説明、ファイル形式、Q&A は README にまとめています。"
+        }
+      ]
+    },
+    "quote": {
+      "text": "——zako先生——"
+    },
+    "footer": {
+      "copyright": "© 2026 zako先生 · zako sensei",
+      "disclaimer": "本サイトは非営利の個人サイトです。『ブルーアーカイブ』の権利は NEXON Games / Yostar に帰属します",
+      "contact": "連絡先：zakosensei@icloud.com"
+    }
+  },
+  "en": {
+    "meta": {
+      "title": "zako sensei - Home",
+      "description": "The personal homepage of zako sensei: a creator who loves Blue Archive and builds small things in plain web.",
+      "lang": "en"
+    },
+    "a11y": {
+      "skip": "Skip to main content"
+    },
+    "intro": {
+      "body": [
+        "Just a very ordinary little fish in the vast sea of studying…",
+        "Thank you all for your company and support along the way,",
+        "and please keep cheering me on!"
+      ]
+    },
+    "hero": {
+      "titleLines": [
+        "zako",
+        "sensei"
+      ],
+      "subtitle": "zako 老师",
+      "tagline": "A small middle schooler · Building out of love",
+      "ctaWork": "See my work",
+      "ctaGitHub": "GitHub"
+    },
+    "profile": {
+      "title": "At a glance",
+      "intro": "A few quick facts if you just want to know who I am.",
+      "basicsHeading": "Basics",
+      "basics": [
+        [
+          "Name",
+          "zako sensei"
+        ],
+        [
+          "Handle",
+          "zakosensei"
+        ],
+        [
+          "Status",
+          "Middle schooler"
+        ],
+        [
+          "Motto",
+          "Built out of love"
+        ],
+        [
+          "Fandom",
+          "Blue Archive"
+        ],
+        [
+          "Currently",
+          "Plain-web tools"
+        ]
+      ]
+    },
+    "work": {
+      "title": "Work",
+      "intro": "Two projects are public right now. Both are open source on GitHub and run straight in the browser.",
+      "items": [
+        {
+          "type": "Web App",
+          "name": "MomoTalk Web · 桃信",
+          "desc": "A web-based Momotalk simulator for Blue Archive: a student library, chat threads, expression variants and long-image capture. Exported chats can be imported again to rebuild a new conversation.",
+          "demo": "Open app →",
+          "repo": "Source →"
+        },
+        {
+          "type": "Website",
+          "name": "zako sensei's homepage",
+          "desc": "The page you're reading. Zero dependencies, no build step: one HTML file, one CSS file, one JS file, four languages switching in place, and a glyph field that ripples behind your pointer.",
+          "demo": "Open app →",
+          "repo": "Source →"
+        }
+      ]
+    },
+    "links": {
+      "title": "Elsewhere",
+      "intro": "Want to talk, report a bug, or just say hi? Any of these will reach me.",
+      "items": [
+        {
+          "name": "GitHub",
+          "role": "@zakosensei",
+          "desc": "Source for everything I've built. Stars, issues and pull requests are all welcome."
+        },
+        {
+          "name": "Email",
+          "role": "zakosensei@icloud.com",
+          "desc": "The most direct way to reach me — feedback, bugs, or collaboration."
+        },
+        {
+          "name": "MomoTalk",
+          "role": "Live demo",
+          "desc": "The web version of MomoTalk. Nothing to install, just open it."
+        },
+        {
+          "name": "MomoTalk repo",
+          "role": "Source & changelog",
+          "desc": "Feature notes, file formats and FAQ all live in the README."
+        }
+      ]
+    },
+    "quote": {
+      "text": "——zako sensei——"
+    },
+    "footer": {
+      "copyright": "© 2026 zako sensei",
+      "disclaimer": "A non-commercial personal site. Blue Archive-related rights belong to NEXON Games / Yostar.",
+      "contact": "Contact: zakosensei@icloud.com"
+    }
+  }
+}
+</script>
+<!-- 交互：字符场背景 / 揭示动画 / 语言切换 -->
+<script src="main.js" defer></script>
+</body>
+</html>
