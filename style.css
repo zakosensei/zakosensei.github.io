@@ -265,10 +265,12 @@ img { height: auto; }
   /* 圆形头像用外圈细描边，比 inset 内阴影更贴合圆弧 */
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
   opacity: 0;
-  /* 入场弹入一次，之后常驻极轻微的呼吸 */
+  /* 入场弹入一次，之后常驻极轻微的呼吸。
+     两段动画都排在标题文字露出之后：head-in 与「zako」同一刻开始（0.64s），
+     head-breathe 等两行标题揭示完毕（1.42s）再起 —— 文字没露出来之前不动。 */
   animation:
-    head-in 0.9s var(--ease-reveal) 0.05s both,
-    head-breathe 4.8s ease-in-out 0.95s infinite;
+    head-in 0.9s var(--ease-reveal) 0.64s both,
+    head-breathe 4.8s ease-in-out 1.55s infinite;
 }
 .hero__lines { display: block; min-width: 0; }
 /* 入场：带一点旋转的弹性落位 */
@@ -408,6 +410,8 @@ img { height: auto; }
   border-left-color: var(--accent-deep);
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.3);
 }
+/* 同一行的卡片拉齐高度：QQ 群卡多一颗复制按钮，不拉齐会参差 */
+.grid--cards-2 > article > .link-card { height: 100%; }
 /* 名称 hover 时出现下划线滑动效果 */
 .link-card__name {
   font-size: 1.25rem;
@@ -434,6 +438,37 @@ img { height: auto; }
   color: var(--ink-soft);
 }
 
+/* --- 4.4b 群号复制按钮：QQ 群卡片不是链接，点按钮把群号复制到剪贴板 --- */
+.link-card__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(37 99 235 / 0.35);
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.link-card__copy:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+/* 复制成功后原地换成「已复制」，1.6s 后由脚本复位 */
+.link-card__copy-done { display: none; }
+.link-card__copy.is-copied {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.link-card__copy.is-copied .link-card__copy-idle { display: none; }
+.link-card__copy.is-copied .link-card__copy-done { display: inline; }
+
 /* --- 4.5 大号行动按钮 --- */
 .btn-row {
   display: flex;
@@ -441,12 +476,13 @@ img { height: auto; }
   gap: 1rem;
   margin-top: 2.5rem;
 }
-/* 按钮依次滑入（与标题的层层揭示同一节奏） */
+/* 按钮依次滑入：等标题、副标题、标语全部露出（标语 1.43s 露面、1.70s 定格）
+   之后再开始，避免文字还在揭示时按钮就先动了 */
 .btn-row .btn {
   animation: btn-in 0.7s var(--ease-reveal) both;
 }
-.btn-row .btn:nth-child(1) { animation-delay: 1.30s; }
-.btn-row .btn:nth-child(2) { animation-delay: 1.42s; }
+.btn-row .btn:nth-child(1) { animation-delay: 1.80s; }
+.btn-row .btn:nth-child(2) { animation-delay: 1.92s; }
 @keyframes btn-in {
   from { opacity: 0; transform: translateY(0.75rem); }
   to   { opacity: 1; transform: translateY(0); }
@@ -696,6 +732,10 @@ img { height: auto; }
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  /* 头像 / 按钮的入场动画直接取消：它们的终态靠 animation-fill 撑住，
+     关掉动画就得同时把终态写死，否则头像会停在 opacity:0 不可见 */
+  .hero__head { animation: none; opacity: 1; }
+  .btn-row .btn { animation: none; }
   .tba .tba__text { opacity: 1; animation: none; }
   .tba .tba__block { display: none; }
   .tba:not(.play) .tba__text { animation: none; opacity: 1; }
@@ -704,6 +744,7 @@ img { height: auto; }
   .img-reveal.play img { animation: none; }
   .card,
   .link-card,
+  .link-card__copy,
   .btn { transition: none; }
 }
 

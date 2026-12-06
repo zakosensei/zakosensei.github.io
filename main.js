@@ -1,10 +1,11 @@
 /* ==========================================================================
    zako 老师 · 个人主页 · 交互脚本
    --------------------------------------------------------------------------
-   三件事，全部零依赖、无构建步骤：
+   四件事，全部零依赖、无构建步骤：
      1. GlyphSwell —— 全屏字符场背景（静止空白，随指针发环形波）
      2. Reveal     —— 文字色块揭示 / 图片擦除揭示的 .play 触发
      3. I18n       —— 同一页面内原地切换四种语言（不跳转、不刷新）
+     4. Copy       —— 群号这类文字的一键复制
 
    所有功能在脚本缺失或 prefers-reduced-motion 下都会优雅降级。
    设计语言与交互逻辑沿用 AL-1S 样式包。
@@ -353,10 +354,14 @@
     var desc = document.querySelector('meta[name="description"]');
     if (desc && dict.meta.description) desc.setAttribute("content", dict.meta.description);
 
-    // 让揭示动画以新语言重新播放
+    // 让揭示动画以新语言重新播放 —— 只重播「此刻在视口内」的段落。
+    // 屏幕外的文字保持原状：还没露出来的继续等滚动到位再播，
+    // 已经播完的也不在看不见的地方空跑一遍动画。
     Array.prototype.forEach.call(
-      document.querySelectorAll(".tba"),
+      document.querySelectorAll(".tba.play"),
       function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
         el.classList.remove("play");
         void el.offsetWidth;   // 强制重排，保证动画重新开始
         el.classList.add("play");
@@ -405,6 +410,58 @@
   }
 
   /* ========================================================================
+     4. Copy：一键复制（QQ 群号这类不方便做成链接的信息）
+     ------------------------------------------------------------------------
+     优先异步剪贴板 API，不可用时退回 execCommand；两者都失败就什么都不说，
+     按钮保持原文，用户可以自己长按或拖选复制。
+     ====================================================================== */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function initCopy() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-copy]"),
+      function (btn) {
+        var timer = 0;
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy") || "";
+          if (!text) return;
+          copyText(text).then(function (ok) {
+            if (!ok) return;
+            btn.classList.add("is-copied");
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              btn.classList.remove("is-copied");
+            }, 1600);
+          });
+        });
+      }
+    );
+  }
+
+  /* ========================================================================
      初始化
      ====================================================================== */
   function boot() {
@@ -412,6 +469,7 @@
     if (host) initGlyphSwell(host);
     initReveal();
     if (document.querySelector("[data-i18n], [data-lang-btn]")) initI18n();
+    initCopy();
   }
 
   if (document.readyState === "loading") {
