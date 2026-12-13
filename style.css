@@ -62,6 +62,8 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  /* 打赏弹层打开时会锁住 body 滚动；预留滚动条槽位，避免内容横向跳一下 */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -265,10 +267,12 @@ img { height: auto; }
   /* 圆形头像用外圈细描边，比 inset 内阴影更贴合圆弧 */
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
   opacity: 0;
-  /* 入场弹入一次，之后常驻极轻微的呼吸 */
+  /* 入场弹入一次，之后常驻极轻微的呼吸。
+     两段动画都排在标题文字露出之后：head-in 与「zako」同一刻开始（0.64s），
+     head-breathe 等两行标题揭示完毕（1.42s）再起 —— 文字没露出来之前不动。 */
   animation:
-    head-in 0.9s var(--ease-reveal) 0.05s both,
-    head-breathe 4.8s ease-in-out 0.95s infinite;
+    head-in 0.9s var(--ease-reveal) 0.64s both,
+    head-breathe 4.8s ease-in-out 1.55s infinite;
 }
 .hero__lines { display: block; min-width: 0; }
 /* 入场：带一点旋转的弹性落位 */
@@ -408,6 +412,8 @@ img { height: auto; }
   border-left-color: var(--accent-deep);
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.3);
 }
+/* 同一行的卡片拉齐高度：QQ 群卡多一颗复制按钮，不拉齐会参差 */
+.grid--cards-2 > article > .link-card { height: 100%; }
 /* 名称 hover 时出现下划线滑动效果 */
 .link-card__name {
   font-size: 1.25rem;
@@ -434,6 +440,37 @@ img { height: auto; }
   color: var(--ink-soft);
 }
 
+/* --- 4.4b 群号复制按钮：QQ 群卡片不是链接，点按钮把群号复制到剪贴板 --- */
+.link-card__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 1.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgb(37 99 235 / 0.35);
+  border-radius: 9999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.link-card__copy:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+/* 复制成功后原地换成「已复制」，1.6s 后由脚本复位 */
+.link-card__copy-done { display: none; }
+.link-card__copy.is-copied {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.link-card__copy.is-copied .link-card__copy-idle { display: none; }
+.link-card__copy.is-copied .link-card__copy-done { display: inline; }
+
 /* --- 4.5 大号行动按钮 --- */
 .btn-row {
   display: flex;
@@ -441,12 +478,13 @@ img { height: auto; }
   gap: 1rem;
   margin-top: 2.5rem;
 }
-/* 按钮依次滑入（与标题的层层揭示同一节奏） */
+/* 按钮依次滑入：等标题、副标题、标语全部露出（标语 1.43s 露面、1.70s 定格）
+   之后再开始，避免文字还在揭示时按钮就先动了 */
 .btn-row .btn {
   animation: btn-in 0.7s var(--ease-reveal) both;
 }
-.btn-row .btn:nth-child(1) { animation-delay: 1.30s; }
-.btn-row .btn:nth-child(2) { animation-delay: 1.42s; }
+.btn-row .btn:nth-child(1) { animation-delay: 1.80s; }
+.btn-row .btn:nth-child(2) { animation-delay: 1.92s; }
 @keyframes btn-in {
   from { opacity: 0; transform: translateY(0.75rem); }
   to   { opacity: 1; transform: translateY(0); }
@@ -564,6 +602,100 @@ img { height: auto; }
   cursor: default;
 }
 
+/* --- 4.9 打赏按钮（左上角悬浮）+ 赞赏码弹层 --- */
+.donate-btn {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 9999px;
+  background: var(--veil-nav);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 0.8125rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 150ms, color 150ms, box-shadow 150ms;
+}
+.donate-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 20px -8px rgb(37 99 235 / 0.6);
+}
+.donate-btn__icon { flex: none; }
+@media (min-width: 640px) {
+  .donate-btn { top: 1.5rem; left: 1.5rem; }
+}
+
+/* 弹层：半透明遮罩 + 居中的正方形赞赏码 */
+.donate-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+.donate-modal[hidden] { display: none; }
+.donate-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: donate-fade 0.25s ease-out both;
+}
+.donate-modal__panel {
+  position: relative;
+  z-index: 1;
+  /* 正方形图，宽度同时决定高度：短屏（横屏手机）时按视口高度收窄，避免上下被裁 */
+  width: min(23rem, 100%, calc(100vh - 4.5rem));
+  padding: 0.5rem;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 32px 70px -30px rgb(0 0 0 / 0.55);
+  animation: donate-in 0.35s var(--ease-reveal) both;
+}
+.donate-modal__img {
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) - 2px);
+}
+.donate-modal__close {
+  position: absolute;
+  top: -0.75rem;
+  right: -0.75rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--ink);
+  color: #fff;
+  transition: background-color 150ms, transform 200ms var(--ease-reveal);
+}
+.donate-modal__close:hover {
+  background: var(--accent);
+  transform: rotate(90deg);
+}
+@keyframes donate-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes donate-in {
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+/* 弹层打开时锁住页面滚动 */
+body.modal-open { overflow: hidden; }
+
 /* 页脚 */
 .footer__line {
   font-size: 0.875rem;
@@ -636,8 +768,10 @@ img { height: auto; }
   55%, 100% { opacity: 1; }
 }
 
-/* 兜底：IntersectionObserver 饿死时 3.5s 后纯 CSS 显现，避免内容永久隐形 */
-.tba:not(.play) .tba__text {
+/* 兜底：没有脚本 / 没有 IntersectionObserver 时 3.5s 后纯 CSS 显现，避免内容永久隐形。
+   有脚本且 IO 可用时 html 上会加 .reveal-ready，此时关掉兜底 ——
+   否则兜底会先让文字显形，滚动到位再播一次揭示，看起来就像动画播了两遍。 */
+html:not(.reveal-ready) .tba:not(.play) .tba__text {
   animation: tba-failsafe 0.01s 3.5s forwards;
 }
 @keyframes tba-failsafe { to { opacity: 1; } }
@@ -656,7 +790,7 @@ img { height: auto; }
   from { clip-path: inset(0 100% 0 0); transform: scale(1.06); }
   to   { clip-path: inset(0 0 0 0);    transform: scale(1); }
 }
-.img-reveal:not(.play) img {
+html:not(.reveal-ready) .img-reveal:not(.play) img {
   animation: img-failsafe 0.6s 3.5s forwards;
 }
 @keyframes img-failsafe {
@@ -683,6 +817,25 @@ img { height: auto; }
   .hero__title { letter-spacing: -0.04em; }
   /* 小屏：语言切换胶囊不与标题打架，稍微收一点 */
   .lang-switcher { top: 0.75rem; right: 0.75rem; }
+  .donate-btn { top: 0.75rem; left: 0.75rem; }
+}
+/* 特别窄的屏幕：打赏按钮只留杯型图标（文字对屏读保留，用 aria-label 兜住） */
+@media (max-width: 420px) {
+  .donate-btn {
+    padding: 0.5rem;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    justify-content: center;
+  }
+  .donate-btn__text { display: none; }
+}
+/* 超窄屏（≤380px）：语言胶囊收窄一档，给左上角打赏按钮让出位置 */
+@media (max-width: 380px) {
+  .lang-switcher__item,
+  .lang-switcher__current {
+    padding: 0.25rem 0.375rem;
+    font-size: 0.6875rem;
+  }
 }
 
 /* 触摸设备：取消悬停位移（避免“粘住的 hover”） */
@@ -696,6 +849,10 @@ img { height: auto; }
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  /* 头像 / 按钮的入场动画直接取消：它们的终态靠 animation-fill 撑住，
+     关掉动画就得同时把终态写死，否则头像会停在 opacity:0 不可见 */
+  .hero__head { animation: none; opacity: 1; }
+  .btn-row .btn { animation: none; }
   .tba .tba__text { opacity: 1; animation: none; }
   .tba .tba__block { display: none; }
   .tba:not(.play) .tba__text { animation: none; opacity: 1; }
@@ -704,7 +861,13 @@ img { height: auto; }
   .img-reveal.play img { animation: none; }
   .card,
   .link-card,
+  .link-card__copy,
   .btn { transition: none; }
+  /* 打赏按钮与弹层：去掉位移/旋转，直接切换 */
+  .donate-btn,
+  .donate-modal__close { transition: none; }
+  .donate-modal__panel,
+  .donate-modal__backdrop { animation: none; }
 }
 
 /* 键盘焦点可见 */
@@ -731,6 +894,8 @@ img { height: auto; }
 @media print {
   .bg-canvas-host,
   .lang-switcher,
+  .donate-btn,
+  .donate-modal,
   .skip-link,
   .btn-row { display: none; }
   .section,

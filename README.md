@@ -2,8 +2,9 @@
 
 zako 老师的个人主页 — <https://zakosensei.github.io>
 
-一个零依赖、无构建的静态页面：一个 HTML + 一份 CSS + 一份 JS，外加一张头像。
-四语言原地切换（简体中文 / 繁體中文 / 日本語 / English），背景是会跟着指针起伏的字符场。
+一个零依赖、无构建的静态页面：一个 HTML + 一份 CSS + 一份 JS，外加头像与赞赏码两张图。
+四语言原地切换（简体中文 / 繁體中文 / 日本語 / English），首次访问跟随系统语言；
+背景是会跟着指针起伏的字符场。
 
 ## 致谢
 
@@ -20,9 +21,14 @@ zako 老师的个人主页 — <https://zakosensei.github.io>
 圆角统一 8px，动效全部由 CSS keyframes + `.play` 类驱动。
 
 - **字体统一**：全站只用一套系统无衬线栈，不再混用等宽体
-- 尊重 `prefers-reduced-motion`，三套动画都会降级为直接呈现
-- 另有 3.5s 纯 CSS 兜底显现，防止 IntersectionObserver 被饿死时内容永久隐形
-- 触摸设备取消悬停位移，打印时去掉背景与动画
+- **语言识别**：按 `navigator.languages` → `navigator.language` → `Intl` 顺序识别系统语言，
+  中文再分简繁；手动切换后记住选择，`?lang=ja` 之类可强制指定
+- **动画节奏**：文字一进入视口就播，每块文字每次打开页面只播一次；切换语言只换文字、不重播
+- **打赏**：左上角按钮点开弹层显示 `images/coffee.jpg`，Esc / 点遮罩 / 关闭按钮都能收起，
+  打开时锁住页面滚动、焦点留在弹层内
+- 尊重 `prefers-reduced-motion`，所有动画降级为直接呈现
+- 没有脚本或没有 `IntersectionObserver` 时，3.5s 后由纯 CSS 兜底显现，防止内容永久隐形
+- 触摸设备取消悬停位移，打印时去掉背景、动画与浮层
 
 ## 许可
 

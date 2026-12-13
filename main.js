@@ -1,10 +1,12 @@
 /* ==========================================================================
    zako 老师 · 个人主页 · 交互脚本
    --------------------------------------------------------------------------
-   三件事，全部零依赖、无构建步骤：
+   五件事，全部零依赖、无构建步骤：
      1. GlyphSwell —— 全屏字符场背景（静止空白，随指针发环形波）
      2. Reveal     —— 文字色块揭示 / 图片擦除揭示的 .play 触发
      3. I18n       —— 同一页面内原地切换四种语言（不跳转、不刷新）
+     4. Copy       —— 群号这类文字的一键复制
+     5. Donate     —— 左上角打赏按钮与赞赏码弹层
 
    所有功能在脚本缺失或 prefers-reduced-motion 下都会优雅降级。
    设计语言与交互逻辑沿用 AL-1S 样式包。
@@ -214,17 +216,23 @@
   /* ========================================================================
      2. Reveal：给 tba / img-reveal 加 .play
      ------------------------------------------------------------------------
-     文字：进入视口（下边 -15%）即播，一次后断开观察。
+     文字：一进入视口就播（rootMargin 0，不提前也不延后），播完立刻断开观察，
+           所以每次打开页面每块文字最多播一次。
      图片：需要“进入视口 + 图片已解码”两条件齐备才播，避免擦除卡在半途。
      data-tba-animate="false" 表示加载即播（Hero 用）。
+     有 IO 时给 <html> 加 .reveal-ready，让 CSS 的“3.5s 兜底显形”只对没有脚本 /
+     没有 IO 的情况生效，避免兜底先让文字显形、滚动到位又重播一次。
      ====================================================================== */
   function initReveal() {
     var reduced = reducedMQ.matches;
+    var hasIO = typeof window.IntersectionObserver === "function";
+
+    if (hasIO) document.documentElement.classList.add("reveal-ready");
 
     var tbas = document.querySelectorAll(".tba");
     for (var i = 0; i < tbas.length; i++) {
       (function (el) {
-        if (reduced || el.getAttribute("data-tba-animate") === "false") {
+        if (reduced || !hasIO || el.getAttribute("data-tba-animate") === "false") {
           el.classList.add("play");
           return;
         }
@@ -235,7 +243,7 @@
               obs.disconnect();
             }
           });
-        }, { rootMargin: "0px 0px -15% 0px" });
+        }, { rootMargin: "0px" });
         io.observe(el);
       })(tbas[i]);
     }
@@ -245,7 +253,7 @@
       (function (host) {
         var img = host.querySelector("img");
         if (!img) return;
-        if (reduced) { host.classList.add("play"); return; }
+        if (reduced || !hasIO) { host.classList.add("play"); return; }
         var armed = false;
         function maybePlay() {
           if (armed && img.complete && img.naturalWidth > 0) {
@@ -260,11 +268,24 @@
               obs.disconnect();
             }
           });
-        }, { rootMargin: "0px 0px -10% 0px" });
+        }, { rootMargin: "0px" });
         io.observe(host);
         img.addEventListener("load", maybePlay, { once: true });
         maybePlay();
       })(reveals[j]);
+    }
+
+    // 兜底：IO 万一被节流/饿死，2.5s 后把“已经在视口里但还没播”的文字补播一次
+    if (hasIO) {
+      setTimeout(function () {
+        Array.prototype.forEach.call(
+          document.querySelectorAll(".tba:not(.play)"),
+          function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < window.innerHeight) el.classList.add("play");
+          }
+        );
+      }, 2500);
     }
   }
 
@@ -272,8 +293,9 @@
      3. I18n：四语言原地切换
      ------------------------------------------------------------------------
      页面里需要翻译的节点写 data-i18n="hero.title.0" 这样的点路径；
-     data-i18n-alt 给 <img> 换 alt；大段富文本用 <script id="zako-i18n">。
-     切换时重播一次揭示动画（换语言 = 换色块），不刷新页面。
+     data-i18n-alt 给 <img> 换 alt；data-i18n-aria 换 aria-label；
+     大段富文本用 <script id="zako-i18n">。
+     切换只换文字，不重播揭示动画（每块文字每次打开页面只播一次）。
      URL 上带 ?lang=ja 或 #ja 时优先使用。
      ====================================================================== */
   var LANGS = ["zh-CN", "zh-TW", "ja", "en"];
@@ -348,20 +370,22 @@
       }
     );
 
+    // aria-label（如打赏弹层的对话框与关闭按钮）
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-i18n-aria]"),
+      function (el) {
+        var v = getPath(dict, el.getAttribute("data-i18n-aria"));
+        if (typeof v === "string") el.setAttribute("aria-label", v);
+      }
+    );
+
     document.documentElement.lang = dict.meta.lang || lang;
     if (dict.meta.title) document.title = dict.meta.title;
     var desc = document.querySelector('meta[name="description"]');
     if (desc && dict.meta.description) desc.setAttribute("content", dict.meta.description);
 
-    // 让揭示动画以新语言重新播放
-    Array.prototype.forEach.call(
-      document.querySelectorAll(".tba"),
-      function (el) {
-        el.classList.remove("play");
-        void el.offsetWidth;   // 强制重排，保证动画重新开始
-        el.classList.add("play");
-      }
-    );
+    // 注意：切换语言只替换文字，不重播揭示动画 ——
+    // 每块文字在「每次打开页面」里只播一次，这是硬规则。
 
     // 切换器高亮
     Array.prototype.forEach.call(
@@ -378,6 +402,36 @@
     try { localStorage.setItem("zako-lang", lang); } catch (e) { /* 隐私模式 */ }
   }
 
+  /**
+   * 系统语言识别：按 navigator.languages → navigator.language → Intl 默认 locale
+   * 的顺序找第一个能落到四种语言里的；带地区/书写系统的中文按下面规则归一：
+   * zh-Hant / TW / HK / MO → 繁体，其余中文（Hans / CN / SG…）→ 简体。
+   * 全都认不出来时：有语言信息就英文，否则简中。
+   */
+  function detectLang() {
+    var list = [];
+    if (navigator.languages && navigator.languages.length) {
+      list = Array.prototype.slice.call(navigator.languages);
+    }
+    if (navigator.language) list.push(navigator.language);
+    try {
+      var intl = new Intl.DateTimeFormat().resolvedOptions().locale;
+      if (intl) list.push(intl);
+    } catch (e) { /* 老浏览器没有 Intl */ }
+
+    for (var i = 0; i < list.length; i++) {
+      var t = String(list[i] || "").toLowerCase().replace(/_/g, "-");
+      if (!t) continue;
+      if (t.indexOf("zh") === 0) {
+        return (t.indexOf("tw") >= 0 || t.indexOf("hk") >= 0 || t.indexOf("mo") >= 0 ||
+                t.indexOf("hant") >= 0) ? "zh-TW" : "zh-CN";
+      }
+      if (t.indexOf("ja") === 0) return "ja";
+      if (t.indexOf("en") === 0) return "en";
+    }
+    return list.length ? "en" : "zh-CN";
+  }
+
   function initI18n() {
     var btns = document.querySelectorAll("[data-lang-btn]");
     Array.prototype.forEach.call(btns, function (btn) {
@@ -387,21 +441,150 @@
       });
     });
 
-    // 初始语言优先级：URL(?lang= 或 #lang) → 上次选择 → 浏览器语言 → zh-CN
+    // 初始语言优先级：URL(?lang= 或 #lang) → 上次选择 → 系统语言 → 简中
     var m = /[?&#](?:lang=)?(zh-CN|zh-TW|ja|en)\b/i.exec(
       decodeURIComponent(location.search) + location.hash
     );
     var saved = null;
     try { saved = localStorage.getItem("zako-lang"); } catch (e) { /* noop */ }
-    var nav = (navigator.language || "zh-CN").toLowerCase();
-    var initial = (m && m[1]) || saved ||
-      (nav.indexOf("zh-tw") === 0 || nav.indexOf("zh-hk") === 0 || nav.indexOf("zh-hant") >= 0 ? "zh-TW"
-        : nav.indexOf("ja") === 0 ? "ja"
-        : nav.indexOf("zh") === 0 ? "zh-CN"
-        : "en");
+    var initial = (m && m[1]) || saved || detectLang();
     if (LANGS.indexOf(initial) < 0) initial = "zh-CN";
     if (I18N[initial]) applyLang(initial);
     document.documentElement.classList.add("i18n-ready");
+  }
+
+  /* ========================================================================
+     4. Copy：一键复制（QQ 群号这类不方便做成链接的信息）
+     ------------------------------------------------------------------------
+     优先异步剪贴板 API，不可用时退回 execCommand；两者都失败就什么都不说，
+     按钮保持原文，用户可以自己长按或拖选复制。
+     ====================================================================== */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () { return true; },
+        function () { return legacyCopy(text); }
+      );
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function initCopy() {
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-copy]"),
+      function (btn) {
+        var timer = 0;
+        btn.addEventListener("click", function () {
+          var text = btn.getAttribute("data-copy") || "";
+          if (!text) return;
+          copyText(text).then(function (ok) {
+            if (!ok) return;
+            btn.classList.add("is-copied");
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+              btn.classList.remove("is-copied");
+            }, 1600);
+          });
+        });
+      }
+    );
+  }
+
+  /* ========================================================================
+     5. Donate：左上角「打赏」按钮与赞赏码弹层
+     ------------------------------------------------------------------------
+     点开 → 焦点落到关闭按钮；Esc / 点遮罩 / 点关闭都能收起；
+     收起时把焦点还给触发按钮；打开期间锁住页面滚动（Tab 在弹层内循环）。
+     ====================================================================== */
+  function initDonate() {
+    var openBtn = document.getElementById("donate-open");
+    var modal = document.getElementById("donate-modal");
+    if (!openBtn || !modal) return;
+
+    var closeBtn = modal.querySelector(".donate-modal__close");
+    var lastFocus = null;
+
+    // 锁滚动：现代浏览器靠 CSS 的 scrollbar-gutter: stable 保住槽位，
+    // 不支持它的旧浏览器才用 padding 手动补回滚动条宽度，避免背后内容横跳。
+    var gutterOk = !!(window.CSS && CSS.supports && CSS.supports("scrollbar-gutter", "stable"));
+
+    function lockScroll() {
+      if (!gutterOk) {
+        var gap = window.innerWidth - document.documentElement.clientWidth;
+        document.body.style.paddingRight = gap > 0 ? gap + "px" : "";
+      }
+      document.body.classList.add("modal-open");
+    }
+    function unlockScroll() {
+      document.body.classList.remove("modal-open");
+      document.body.style.paddingRight = "";
+    }
+
+    function focusables() {
+      return Array.prototype.filter.call(
+        modal.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])"),
+        function (el) { return !el.hasAttribute("disabled") && el.offsetParent !== null; }
+      );
+    }
+
+    function open() {
+      // 程序化点击时 activeElement 可能还是 <body>，那就把焦点还给定按钮
+      var active = document.activeElement;
+      lastFocus = active && active !== document.body ? active : openBtn;
+      modal.hidden = false;
+      lockScroll();
+      openBtn.setAttribute("aria-expanded", "true");
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function close() {
+      modal.hidden = true;
+      unlockScroll();
+      openBtn.setAttribute("aria-expanded", "false");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    openBtn.addEventListener("click", open);
+
+    Array.prototype.forEach.call(
+      modal.querySelectorAll("[data-donate-close]"),
+      function (el) { el.addEventListener("click", close); }
+    );
+
+    document.addEventListener("keydown", function (e) {
+      if (modal.hidden) return;
+      if (e.key === "Escape" || e.key === "Esc") {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      var f = focusables();
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
   }
 
   /* ========================================================================
@@ -412,6 +595,8 @@
     if (host) initGlyphSwell(host);
     initReveal();
     if (document.querySelector("[data-i18n], [data-lang-btn]")) initI18n();
+    initCopy();
+    initDonate();
   }
 
   if (document.readyState === "loading") {
