@@ -2,6 +2,7 @@
 
 zako 老师的个人主页 — <https://zakosensei.github.io>
 
+<<<<<<< HEAD
 一个零依赖、无构建的静态页面：一个 HTML + 一份 CSS + 一份 JS，外加头像与赞赏码两张图。
 四语言原地切换（简体中文 / 繁體中文 / 日本語 / English），首次访问跟随系统语言；
 背景是会跟着指针起伏的字符场。
@@ -29,6 +30,12 @@ zako 老师的个人主页 — <https://zakosensei.github.io>
 - 尊重 `prefers-reduced-motion`，所有动画降级为直接呈现
 - 没有脚本或没有 `IntersectionObserver` 时，3.5s 后由纯 CSS 兜底显现，防止内容永久隐形
 - 触摸设备取消悬停位移，打印时去掉背景、动画与浮层
+=======
+## 致谢
+
+本站的设计语言与交互实现，来自 **ForJiang** 开源的 AL-1S 样式包
+（[github.com/ForJiang](https://github.com/ForJiang)），在此表示由衷的感谢。
+>>>>>>> fbdfb2c8863aede95632d00b482931351559c665
 
 ## 许可
 

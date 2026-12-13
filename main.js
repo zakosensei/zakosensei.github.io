@@ -1,12 +1,19 @@
 /* ==========================================================================
    zako 老师 · 个人主页 · 交互脚本
    --------------------------------------------------------------------------
+<<<<<<< HEAD
    五件事，全部零依赖、无构建步骤：
+=======
+   四件事，全部零依赖、无构建步骤：
+>>>>>>> fbdfb2c8863aede95632d00b482931351559c665
      1. GlyphSwell —— 全屏字符场背景（静止空白，随指针发环形波）
      2. Reveal     —— 文字色块揭示 / 图片擦除揭示的 .play 触发
      3. I18n       —— 同一页面内原地切换四种语言（不跳转、不刷新）
      4. Copy       —— 群号这类文字的一键复制
+<<<<<<< HEAD
      5. Donate     —— 左上角打赏按钮与赞赏码弹层
+=======
+>>>>>>> fbdfb2c8863aede95632d00b482931351559c665
 
    所有功能在脚本缺失或 prefers-reduced-motion 下都会优雅降级。
    设计语言与交互逻辑沿用 AL-1S 样式包。
@@ -384,8 +391,24 @@
     var desc = document.querySelector('meta[name="description"]');
     if (desc && dict.meta.description) desc.setAttribute("content", dict.meta.description);
 
+<<<<<<< HEAD
     // 注意：切换语言只替换文字，不重播揭示动画 ——
     // 每块文字在「每次打开页面」里只播一次，这是硬规则。
+=======
+    // 让揭示动画以新语言重新播放 —— 只重播「此刻在视口内」的段落。
+    // 屏幕外的文字保持原状：还没露出来的继续等滚动到位再播，
+    // 已经播完的也不在看不见的地方空跑一遍动画。
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".tba.play"),
+      function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        el.classList.remove("play");
+        void el.offsetWidth;   // 强制重排，保证动画重新开始
+        el.classList.add("play");
+      }
+    );
+>>>>>>> fbdfb2c8863aede95632d00b482931351559c665
 
     // 切换器高亮
     Array.prototype.forEach.call(
@@ -506,6 +529,7 @@
   }
 
   /* ========================================================================
+<<<<<<< HEAD
      5. Donate：左上角「打赏」按钮与赞赏码弹层
      ------------------------------------------------------------------------
      点开 → 焦点落到关闭按钮；Esc / 点遮罩 / 点关闭都能收起；
@@ -588,6 +612,8 @@
   }
 
   /* ========================================================================
+=======
+>>>>>>> fbdfb2c8863aede95632d00b482931351559c665
      初始化
      ====================================================================== */
   function boot() {
@@ -596,7 +622,10 @@
     initReveal();
     if (document.querySelector("[data-i18n], [data-lang-btn]")) initI18n();
     initCopy();
+<<<<<<< HEAD
     initDonate();
+=======
+>>>>>>> fbdfb2c8863aede95632d00b482931351559c665
   }
 
   if (document.readyState === "loading") {
